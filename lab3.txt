@@ -1,0 +1,262 @@
+//NAME: CAMERON BATES
+//ASSIGNMENT: LAB3A
+//DUE DATE: NOV 23
+//SAVED FILE NAME: lab3
+
+import java.util.*;
+
+public class Main
+{
+	public static void main(String[] args)
+	{
+		int counter = 0;
+		
+
+		process results1 = new process();
+		counter = results1.primary(counter);
+		
+		endResults(counter);
+		
+		
+	}//end main methood class #1
+	
+	
+	public static void endResults(int counter)
+	{
+		System.out.println("Total number processed:" + counter + "Transaction");
+		System.out.println("All main totals have been displayed");
+	}
+	
+}
+
+class process
+{
+	public record ipInfo(String sName, String code, String eType,String major,double curBalance,int noCourses, int noLabs){}
+	
+	public record dcInfo(double subtotal, double finalBalance, String advisor, double sAward){}
+	
+	public record scInfo(int C1, double T2, int C3, double T3, double AVG3, int C4, double T4, double AVG4, int C5, double T5, double AVG5){}
+	
+int primary(int counter)
+{
+	counter += 1;
+	var keyboard = new Scanner(System.in);
+	int answer;
+	
+	//known variables
+	int baseLabFee = 45;		int baseCourseFee = 1054;		int availScholar = 1000;
+	
+	// variable names & types , detcalc (not done?)
+	String sName, code, eType, major, advisor;		double curBalance, finalBalance, subtotal, sAward;		int noCourses, noLabs;
+	
+	// sum variables
+	scInfo sc = new scInfo(0, 0, 0, 0, 0,
+                       0, 0, 0, 0, 0, 0);
+	
+	do{
+		ipInfo ip = getInput(keyboard);
+		
+		dcInfo dc = detCalc (baseLabFee,baseCourseFee, availScholar,ip.code(),ip.eType(),ip.major(),ip.curBalance(),ip.noCourses(),ip.noLabs()); 
+		
+		sc = sumCalc(sc, ip.major(), ip.noCourses(),
+             ip.noLabs(), dc.subtotal(),
+             dc.sAward(), dc.finalBalance());
+		
+		
+		detOutput(ip.sName,ip.major,dc.advisor,ip.noCourses,ip.noLabs,dc.subtotal,dc.sAward,dc.finalBalance);
+		answer = askAnother(keyboard); 
+	} while(answer == 1);
+	
+	sumOutput(sc);
+	return sc.C1();
+}
+
+	int askAnother(Scanner keyboard)
+	{
+		int answer;
+		do{
+			System.out.print("do you have another (1-yes or 2-no)");
+			answer = keyboard.nextInt();
+		}while(answer != 1 && answer != 2);
+		
+		keyboard.nextLine();
+		
+		return answer;
+		
+	}
+	
+	void detOutput(String sName, String major, String advisor, int noCourses, int noLabs, double subtotal, double sAward, double finalBalance)
+	{
+		System.out.print("NAME \t MAJOR \t ADVISOR \t COURSES \t LABS \t SUBTOTAL \t SCHOLAR \t BALANCE ");
+		System.out.print(sName + "\t \t" + major + "\t \t" + advisor + "\t \t \t" + noCourses + "\t \t \t" + noLabs + "\t" + subtotal + "\t \t \t" + sAward + "\t" + finalBalance );
+		
+	}
+	
+	void sumOutput(scInfo sc)
+	{
+		System.out.println("No of students processed is" + sc.C1());
+		System.out.println("TOTAL Current Balance is" + sc.T2());
+		System.out.println("AVG...SUBTOTAL FOR CIS MAJOR IS" + sc.AVG3());
+		System.out.println("AVG...SCHOLARSHIP AWARD...FOR NON-OAD MAJORS... TAKING 2-4 courses is" + sc.AVG4());
+		System.out.println("Avg...balance due... for bus MAJORS taking 2-3 courses and 1-2 labs is" + sc.AVG5());
+	}
+	
+	
+	scInfo sumCalc(scInfo sc, String major,
+               int noCourses, int noLabs,
+               double subtotal, double sAward,
+               double finalBalance)
+	{
+    
+    int C1 = sc.C1() + 1;
+    double T2 = sc.T2() + finalBalance;
+
+  
+    int C3 = sc.C3();
+    double T3 = sc.T3();
+
+    if(major.equalsIgnoreCase("CIS"))
+    {
+        C3 += 1;
+        T3 += subtotal;
+    }
+
+    double AVG3 = 0;
+
+    if(C3 > 0)
+    {
+        AVG3 = T3 / (double)C3;
+    }
+
+    
+    int C4 = sc.C4();
+    double T4 = sc.T4();
+
+    if(!major.equalsIgnoreCase("OAD") &&
+       noCourses >= 2 && noCourses <= 4)
+    {
+        C4 += 1;
+        T4 += sAward;
+    }
+
+    double AVG4 = 0;
+
+    if(C4 > 0)
+    {
+        AVG4 = T4 / (double)C4;
+    }
+
+    
+    int C5 = sc.C5();
+    double T5 = sc.T5();
+
+    if(major.equalsIgnoreCase("BUS") &&
+       noCourses >= 2 && noCourses <= 3 &&
+       noLabs >= 1 && noLabs <= 2)
+    {
+        C5 += 1;
+        T5 += finalBalance;
+    }
+
+    double AVG5 = 0;
+
+    if(C5 > 0)
+    {
+        AVG5 = T5 / (double)C5;
+    }
+
+    return new scInfo(C1, T2, C3, T3, AVG3,
+                      C4, T4, AVG4, C5, T5, AVG5);
+	}
+	
+	
+	ipInfo getInput(Scanner keyboard)
+	{
+		String sName, code, eType, major;		double curBalance;		int noCourses, noLabs;
+		
+		System.out.print("enter name");		sName = keyboard.nextLine();
+		
+		do{ System.out.print("enter schoarship code (FULL, PART, FLEX)");	code = keyboard.nextLine();
+		}while((!code.equalsIgnoreCase("FULL")) && (!code.equalsIgnoreCase("PART")) && (!code.equalsIgnoreCase("FLEX")));
+		
+		do{ System.out.print("enter enroll type (TRAD, HYB, ONLINE)");	eType = keyboard.nextLine();
+		}while((!eType.equalsIgnoreCase("TRAD")) && (!eType.equalsIgnoreCase("HYB")) && (!eType.equalsIgnoreCase("ONLINE")));
+		
+		do{ System.out.print("enter major(CIS,OAD,BUS)");	major = keyboard.nextLine();
+		}while((!major.equalsIgnoreCase("CIS")) && (!major.equalsIgnoreCase("OAD")) && (!major.equalsIgnoreCase("BUS")));
+		
+		do{ System.out.print("enter current balance(0-10000)");	curBalance = keyboard.nextDouble();
+		}while(curBalance < 0 || curBalance > 10000);
+		
+		do{ System.out.print("enter no of courses(1-4)");	noCourses = keyboard.nextInt();
+		}while(noCourses < 1 || noCourses > 4);
+		
+		do{ System.out.print("enter no of labs (0-4)");	noLabs = keyboard.nextInt();
+		}while(noLabs < 0 || noLabs > 4);
+		
+		keyboard.nextLine();
+		
+		return new ipInfo(sName, code, eType, major, curBalance, noCourses, noLabs);
+	}
+	
+	dcInfo detCalc(int baseLabFee, int baseCourseFee, int availScholar, String code, String eType, String major, double curBalance, int noCourses, int noLabs)
+	{
+		String advisor;
+		double subtotal, finalBalance, sAward;
+		
+		subtotal = (double)((noCourses * baseCourseFee) + (noLabs * baseLabFee));
+		
+		advisor = findAdvisor(major, eType);
+		
+		sAward = findScholar(code, availScholar);
+		
+		finalBalance = curBalance + subtotal - sAward;
+
+		return new dcInfo(subtotal, finalBalance, advisor, sAward);
+	}
+	
+	double findScholar(String code, int availScholar)
+	{
+		double sAward = 0;
+		
+		if(code.equalsIgnoreCase("FULL")){sAward = (double)availScholar * 0.09;}
+		else if(code.equalsIgnoreCase("PART")) {sAward = (double)availScholar * 0.0455;}
+		else									{sAward = 0;}
+		
+		return sAward;
+	}		
+		
+	String findAdvisor(String major, String eType)
+	{
+		
+		String advisor = "";
+		
+		if(major.equalsIgnoreCase("CIS"))
+		{
+		if(eType.equalsIgnoreCase("TRAD"))	{advisor = "PEEPLES";}
+		else if(eType.equalsIgnoreCase("HYB"))	{advisor = "COBB";}
+		else									{advisor = "DAVIS";}
+		}
+		
+		else if(major.equalsIgnoreCase("OAD"))
+		{
+		if(eType.equalsIgnoreCase("TRAD"))	{advisor = "PRESSLEY";}
+		else if(eType.equalsIgnoreCase("HYB"))	{advisor = "MITCHELL";}
+		else									{advisor = "SHORT";}
+		}
+		
+		else
+		{
+		if((eType.equalsIgnoreCase("TRAD")) || (eType.equalsIgnoreCase("HYB")))	{advisor = "MCLEOD";}
+		else																	{advisor = "SMITH";}
+		}
+		
+		return advisor;
+	}
+}
+		
+		
+	
+
+		
+		
